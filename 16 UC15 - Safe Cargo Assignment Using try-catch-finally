@@ -1,0 +1,103 @@
+import java.util.*;
+
+// 🔹 Custom Runtime Exception
+class CargoSafetyException extends RuntimeException {
+    public CargoSafetyException(String message) {
+        super(message);
+    }
+}
+
+// 🔹 Goods Bogie Class
+class GoodsBogie {
+    private String shape;   // Rectangular / Cylindrical
+    private String cargo;   // Coal / Petroleum
+
+    public GoodsBogie(String shape) {
+        this.shape = shape;
+    }
+
+    public String getShape() {
+        return shape;
+    }
+
+    public String getCargo() {
+        return cargo;
+    }
+
+    // 🔹 Cargo Assignment with try-catch-finally
+    public void assignCargo(String cargo) {
+        try {
+            // ❌ Unsafe condition
+            if (shape.equalsIgnoreCase("Rectangular") &&
+                cargo.equalsIgnoreCase("Petroleum")) {
+                throw new CargoSafetyException("Unsafe: Petroleum cannot be assigned to Rectangular bogie");
+            }
+
+            // ✅ Safe assignment
+            this.cargo = cargo;
+            System.out.println("Cargo assigned: " + cargo);
+
+        } catch (CargoSafetyException e) {
+            System.out.println("Exception: " + e.getMessage());
+
+        } finally {
+            System.out.println("Assignment attempt completed for " + shape + " bogie");
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "Shape: " + shape + ", Cargo: " + cargo;
+    }
+}
+
+// 🔹 Main Application (UC15)
+public class TrainConsistApp {
+
+    public static void main(String[] args) {
+
+        GoodsBogie b1 = new GoodsBogie("Cylindrical");
+        GoodsBogie b2 = new GoodsBogie("Rectangular");
+
+        // ✅ Safe assignment
+        b1.assignCargo("Petroleum");
+
+        // ❌ Unsafe assignment (handled safely)
+        b2.assignCargo("Petroleum");
+
+        // 🔹 Program continues
+        System.out.println("\nProgram continues running...");
+
+        // 🔹 Run Test Cases
+        runTests();
+    }
+
+    // 🔹 Manual Test Cases
+    public static void runTests() {
+
+        // Test 1: Safe assignment
+        GoodsBogie b1 = new GoodsBogie("Cylindrical");
+        b1.assignCargo("Petroleum");
+        System.out.println("Test1 (safe assignment): " +
+                "Petroleum".equalsIgnoreCase(b1.getCargo()));
+
+        // Test 2: Unsafe assignment handled
+        GoodsBogie b2 = new GoodsBogie("Rectangular");
+        b2.assignCargo("Petroleum");
+        System.out.println("Test2 (unsafe handled): " +
+                (b2.getCargo() == null));
+
+        // Test 3: Cargo not assigned after failure
+        System.out.println("Test3 (cargo not assigned): " +
+                (b2.getCargo() == null));
+
+        // Test 4: Program continues after exception
+        GoodsBogie b3 = new GoodsBogie("Rectangular");
+        b3.assignCargo("Coal"); // safe
+        System.out.println("Test4 (program continues): " +
+                "Coal".equalsIgnoreCase(b3.getCargo()));
+
+        // Test 5: Finally block execution (visual check)
+        System.out.println("Test5 (finally executed): Check console logs above");
+    }
+}
